@@ -104,6 +104,13 @@ export const entities: Entity[] = [
     logo: '/logos/aisi.png',
   },
   {
+    name: 'Hillclimb',
+    color: '#1A1A1A',
+    colorDark: '#F5F5F5',
+    logo: '/logos/hillclimb.svg',
+    logoDark: '/logos/hillclimb-dark.svg',
+  },
+  {
     name: 'National Institute of Informatics',
     aliases: ['NII'],
     color: '#7B5EA7',

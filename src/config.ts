@@ -39,6 +39,7 @@ export const siteConfig: SiteConfig = {
     { date: 'Oct. 2026', text: "📝 Our survey on data attribution is accepted by *JAIR*!", papers: [
       { title: 'Survey', href: './research/Data-Attribution-Survey/' },
     ] },
+    { date: 'Oct. 2026', text: "🚀 Collaborated with [*Hillclimb*](https://www.hillclimb.com/) on the [*DeepRSI*](https://www.deeprsi.com/blog/) benchmark for open-ended ML research problems!" },
     { date: 'Oct. 2026', text: "📝 One paper selected as an ***Oral*** at the *COLM 2026* [*Actionable Interpretability Workshop*](https://actionable-interpretability.github.io/)!", papers: [
       { title: 'Trajectory DA', href: './research/Faithful-Trajectory-Attribution/' },
     ] },
