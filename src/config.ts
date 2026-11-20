@@ -32,7 +32,7 @@ export const siteConfig: SiteConfig = {
   ],
 
   news: [
-    { date: 'Nov. 2026', text: "💼 Got an internship offer from [*HRT*](https://www.hudsonrivertrading.com/), but sadly I can't go due to the recent visa policy 😭" },
+    { date: 'Jan. 2027', text: "💼 Incoming intern at [*HRT*](https://www.hudsonrivertrading.com/), come hanging out in New York!" },
     { date: 'Nov. 2026', text: "🎤 Giving a talk on *Agentic Backdoor via Pre-Training Poisoning* at [*UK AISI*](https://www.aisi.gov.uk/)!", papers: [
       { title: 'Agentic Backdoor', href: './research/Agentic-Backdoor/' },
     ] },
@@ -145,6 +145,13 @@ export const siteConfig: SiteConfig = {
   experience: [],
 
   researchExperience: [
+    {
+      role: 'Algorithm Developer Intern',
+      organization: 'Hudson River Trading',
+      date: 'Jan. 2027',
+      description: '<strong>Quantitative Research</strong>: Research machine learning methods for trading.',
+      icon: 'briefcase',
+    },
     {
       role: 'Machine Learning Ph.D. Intern',
       organization: 'Susquehanna International Group',
