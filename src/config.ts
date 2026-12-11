@@ -206,7 +206,7 @@ export const siteConfig: SiteConfig = {
       level: 'Graduate',
       role: 'Graduate Teaching Assistant',
       institution: 'University of Illinois Urbana-Champaign',
-      date: 'Jan. 2025 - May 2025, Jan. 2026 - May 2026',
+      date: 'Jan. 2025 - May 2025, Jan. 2026 - May 2026, Jan. 2027 - May 2027',
       icon: 'chalkboard-user',
     },
     {
@@ -302,7 +302,7 @@ export const siteConfig: SiteConfig = {
       },
     ],
     reviewing: {
-      conferences: 'ICLR 2027, NeurIPS 2026, ICML 2026, ICLR 2026, NeurIPS 2025, ICLR 2025, ICML 2024, IEEE BigData 2023',
+      conferences: 'ICML 2027, ICLR 2027, NeurIPS 2026, ICML 2026, ICLR 2026, NeurIPS 2025, ICLR 2025, ICML 2024, IEEE BigData 2023',
       journals: 'ACM Computing Surveys, TMLR',
       programCommittee: 'AAAI 2027, AAAI 2025',
       awards: {
