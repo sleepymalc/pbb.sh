@@ -190,14 +190,6 @@ export const siteConfig: SiteConfig = {
         '<strong>Deep Learning Theory</strong>: Develop various techniques to understand deep neural networks under the <a href="https://sure.engin.umich.edu/">SURE Program</a>.',
       icon: 'microscope',
     },
-    {
-      role: 'Undergraduate Researcher',
-      organization: 'University of Michigan',
-      date: 'Mar. 2022 - Dec. 2022',
-      description:
-        '<strong>Graph Algorithm</strong>: Design the first almost linear time algorithm on finding minimal balanced cuts.',
-      icon: 'microscope',
-    },
   ],
 
   teachingExperience: [
