@@ -149,7 +149,7 @@ export const siteConfig: SiteConfig = {
       role: 'Algorithm Developer Intern',
       organization: 'Hudson River Trading',
       date: 'Jan. 2027',
-      description: '<strong>Quantitative Research</strong>: Research machine learning methods for trading.',
+      description: '<strong>Quantitative Research</strong>',
       icon: 'briefcase',
     },
     {
