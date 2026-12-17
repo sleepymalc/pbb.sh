@@ -33,6 +33,11 @@ export const siteConfig: SiteConfig = {
 
   news: [
     { date: 'Jan. 2027', text: "💼 Incoming intern at [*HRT*](https://www.hudsonrivertrading.com/), come hanging out in New York!" },
+    { date: 'Dec. 2026', text: "📝 Three papers accepted by *ICLR 2027*!", papers: [
+      { title: 'Dr. Post-Training', href: './research/Dr-Post-Training/' },
+      { title: 'Trajectory DA', href: './research/Faithful-Trajectory-Attribution/' },
+      { title: 'dattri-LLM', href: './research/dattri-llm/' },
+    ] },
     { date: 'Nov. 2026', text: "🎤 Giving a talk on *Agentic Backdoor via Pre-Training Poisoning* at [*UK AISI*](https://www.aisi.gov.uk/)!", papers: [
       { title: 'Agentic Backdoor', href: './research/Agentic-Backdoor/' },
     ] },
