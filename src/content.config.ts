@@ -32,6 +32,7 @@ const research = defineCollection({
     links: z.array(z.object({
       name: z.string(),
       url: z.string(),
+      icon: z.string().optional(),
     })).default([]),
     selected: z.boolean().optional(),
     priority: z.number().optional(),

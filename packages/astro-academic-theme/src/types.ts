@@ -176,6 +176,8 @@ export interface Author {
 export interface ResearchLink {
   name: string;
   url: string;
+  /** Monochrome logo URL, tinted to the text color; overrides the name-based icon */
+  icon?: string;
 }
 
 export interface PostFrontmatter {

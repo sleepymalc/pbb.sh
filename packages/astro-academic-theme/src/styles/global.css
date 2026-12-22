@@ -595,3 +595,15 @@ pre[class*="astro-code"] {
   background: color-mix(in srgb, var(--color-accent) 14%, transparent);
   border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
 }
+
+/* Monochrome logo in a link button, tinted like the icon fonts beside it */
+.link-logo {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 4px;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: var(--link-logo) center / contain no-repeat;
+  mask: var(--link-logo) center / contain no-repeat;
+}

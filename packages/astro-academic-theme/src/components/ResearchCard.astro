@@ -11,6 +11,8 @@ interface Author {
 interface Link {
   name: string;
   url: string;
+  /** Monochrome logo URL, tinted to the text color; overrides the name-based icon */
+  icon?: string;
 }
 
 interface Props {
@@ -133,7 +135,9 @@ function linkIcon(name: string): string | null {
                     rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
                     class="btn-ghost"
                   >
-                    {icon && <i class={icon} style="margin-right:4px"></i>}
+                    {link.icon
+                      ? <span class="link-logo" style={`--link-logo: url("${link.icon}")`} aria-hidden="true"></span>
+                      : icon && <i class={icon} style="margin-right:4px"></i>}
                     {link.name}
                   </a>
                 );

@@ -229,7 +229,9 @@ function linkIcon(name: string): string | null {
             rel={link.url.startsWith('http') ? 'noopener noreferrer' : undefined}
             class="btn-ghost"
           >
-            {linkIcon(link.name) && <i class={linkIcon(link.name)!} style="margin-right:4px"></i>}
+            {link.icon
+              ? <span class="link-logo" style={`--link-logo: url("${link.icon}")`} aria-hidden="true"></span>
+              : linkIcon(link.name) && <i class={linkIcon(link.name)!} style="margin-right:4px"></i>}
             {link.name}
           </a>
         ))}
