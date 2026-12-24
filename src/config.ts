@@ -50,11 +50,18 @@ export const siteConfig: SiteConfig = {
     { date: 'Oct. 2026', text: "📝 One paper selected as an ***Oral*** at the *COLM 2026* [*Actionable Interpretability Workshop*](https://actionable-interpretability.github.io/)!", papers: [
       { title: 'Trajectory DA', href: './research/Faithful-Trajectory-Attribution/' },
     ] },
-    { date: 'Aug. 2026', text: "🎤 Giving a talk on *Data-Centric AI: Faithful Data Attribution and Data Regularization* at [*Google DeepMind*](https://deepmind.google/)!" },
+    { date: 'Aug. 2026', text: "🎤 Giving a talk on *Data-Centric AI: Faithful Data Attribution and Data Regularization* at [*Google DeepMind*](https://deepmind.google/)!", papers: [
+      { title: 'Trajectory DA', href: './research/Faithful-Trajectory-Attribution/' },
+      { title: 'Dr. Post-Training', href: './research/Dr-Post-Training/' },
+    ] },
     { date: 'Aug. 2026', text: "🎤 Giving a talk on *Towards Market Data Valuation under Complex Training* at [*SIG*](https://sig.com/)!" },
     { date: 'Jun. 2026', text: "💼 Interning at [*SIG*](https://sig.com/) Deep Learning team, come hanging out in Philly!" },
-    { date: 'May 2026', text: "🎤 Giving a talk on *Science of Data: Predictable, Optimizable, and Scalable* at [*Citadel GQS*](https://www.citadel.com/)!" },
-    { date: 'May 2026', text: "🎤 Giving a talk on *Agentic Backdoor via Pre-Training Poisoning* at [*Anthropic*](https://www.anthropic.com/)!" },
+    { date: 'May 2026', text: "🎤 Giving a talk on *Science of Data: Predictable, Optimizable, and Scalable* at [*Citadel GQS*](https://www.citadel.com/)!", papers: [
+      { title: 'Dr. Post-Training', href: './research/Dr-Post-Training/' },
+    ] },
+    { date: 'May 2026', text: "🎤 Giving a talk on *Agentic Backdoor via Pre-Training Poisoning* at [*Anthropic*](https://www.anthropic.com/)!", papers: [
+      { title: 'Agentic Backdoor', href: './research/Agentic-Backdoor/' },
+    ] },
     { date: 'Feb. 2026', text: "🏛️ We are organizing the [Data Foundations of AI](https://data-foundations-of-ai.github.io/), come check out if you work on data as well!" },
     { date: 'Jan. 2026', text: "📝 One paper accepted by *ICLR 2026*.", papers: [
       { title: 'PNL', href: './research/PNL/' },
