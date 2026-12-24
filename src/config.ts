@@ -32,7 +32,7 @@ export const siteConfig: SiteConfig = {
 
   news: [
     { date: 'Jan. 2027', text: "💼 Incoming intern at [*HRT*](https://www.hudsonrivertrading.com/), come hanging out in New York!" },
-    { date: 'Dec. 2026', text: "📰 Our work on agentic backdoors is featured on the [*Anthropic* Safeguards Blog](https://safeguards.anthropic.com/2026/agentic-backdoors/)!", papers: [
+    { date: 'Dec. 2026', text: "📰 Our work on agentic backdoors is featured on the [*Anthropic*](https://www.anthropic.com/) [Safeguards Blog](https://safeguards.anthropic.com/2026/agentic-backdoors/)!", papers: [
       { title: 'Agentic Backdoor', href: './research/Agentic-Backdoor/' },
     ] },
     { date: 'Dec. 2026', text: "📝 Three papers accepted by *ICLR 2027*!", papers: [
