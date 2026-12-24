@@ -4,7 +4,7 @@ tags: ["Data", "Algorithm", "Theory"]
 date: 2026-05-08 00:00:00 -0500
 priority: -20260508
 path: "research/Dr-Post-Training"
-excerpt: "We reconceptualize general data in LLM post-training as a data-induced regularizer: existing data selection methods become points on a bias–variance spectrum, a theory ties the regularization strength to how well the general data cover the target and how much target noise they let through, and across SFT, RLHF, and RLVR the best strength tracks the mismatch between general and target data."
+excerpt: "We reconceptualize general data in LLM post-training as a data-induced regularizer: existing data selection methods become points on a bias–variance spectrum, Group-Wise Subset Update opens a richer design space on it, and across SFT, RLHF, and RLVR our methods outperform standard training and state-of-the-art data selection, with the largest gains where general and target data are most misaligned."
 selected: true
 cover: "/research/Dr-Post-Training/preview.png"
 venue: "ICLR 2027"
@@ -29,7 +29,7 @@ authors:
   <figcaption><strong>Two views of the same update.</strong> <em>Left:</em> the conventional <em>data-selection</em> lens — pick the training subset $S$ closest to the target. <em>Right:</em> the <em>data-regularization</em> lens we propose — let the training batch $B_t$ induce a feasible set $U_t$ and project the target estimate $\hat g_\star$ onto it.</figcaption>
 </figure>
 
-**TL;DR.** **Dr. Post-Training** recasts general training data as a *data-induced regularizer*: at each step the scarce target batch names the ideal update direction, the abundant general batch induces a feasible set $U_t$ of admissible directions, and the update is the Euclidean projection of the target gradient onto $U_t$. Standard training, target-only fine-tuning, and existing data-selection methods are special cases with different feasible sets, ordered on a bias–variance spectrum. Two quantities of $U_t$ govern everything: a **bias** (how far the set is from the population target gradient) and an **exposed variance** (how much target noise the set lets through). They bound the error of a single update and decide whether the trajectory converges on the target. **Group-Wise Subset Update** turns the regularization strength into an explicit knob, and a one-pass, memory-tight system realizes it at a per-step cost on par with standard training. Across SFT, RLHF, and RLVR the best strength tracks the mismatch between general and target data: gains are largest where the target is diluted in the pool (F1 on *less-mix/tydiqa* **4.9% → 48.3%**), and standard training stays competitive where the two are aligned.
+**TL;DR.** **Dr. Post-Training** recasts general training data as a *data-induced regularizer*: at each step the scarce target batch names the ideal update direction, the abundant general batch induces a feasible set $U_t$ of admissible directions, and the update is the Euclidean projection of the target gradient onto $U_t$. Standard training, target-only fine-tuning, and existing data-selection methods are special cases with different feasible sets, ordered on a bias–variance spectrum. Two quantities of $U_t$ govern everything: a **bias** (how far the set is from the population target gradient) and an **exposed variance** (how much target noise the set lets through). They bound the error of a single update and decide whether the trajectory converges on the target. **Group-Wise Subset Update** turns the regularization strength into an explicit knob, and a one-pass, memory-tight system realizes it at a per-step cost on par with standard training. Across SFT, RLHF, and RLVR, our methods outperform standard training and state-of-the-art data-selection baselines, and the gains track the mismatch between general and target data: they are largest where the two are least aligned (F1 on *less-mix/tydiqa* **4.9% → 48.3%**).
 
 Large language model (LLM) post-training operates on *scarce, high-fidelity target data* alongside abundant but imperfectly aligned general data. Training on the target alone is faithful but statistically noisy; training on the general pool is stable but biased by the misalignment. Existing work asks *which* general samples to keep; we ask *what constraint* they should impose on the update. The answer is a single projection step that subsumes standard training and prior data-selection methods, exposes a richer design space — **Group-Wise Subset Update** — and comes with a theory that says when each point on the spectrum should win.
 
@@ -38,7 +38,8 @@ Large language model (LLM) post-training operates on *scarce, high-fidelity targ
 - **[One unified framework](#method).** A single projection-based update that subsumes standard training, target-only fine-tuning, and existing data-selection methods (top-$k$, thresholding, greedy curation) as special cases on one bias–variance spectrum — across SFT, RLHF, and RLVR.
 - **[Two quantities govern the spectrum](#bias-variance-tradeoffs-and-convergence).** The *bias* of a feasible set and the *exposed variance* it lets through bound the one-step error via a noisy projection oracle inequality, and the same two quantities decide whether repeated updates converge on the target objective.
 - **[Group-Wise Subset Update](#our-proposal-group-wise-subset-update).** Strictly enlarges the feasible set over Global Subset, so its bias is provably no larger, while its exposed-variance bound grows at most $P$-fold in the number of groups.
-- **[Gains track the mismatch](#results).** On the broad *less-mix* pool, Layer-Wise Subset lifts *tydiqa* F1 from **4.9% → 48.3%**; on *Tulu 3*, IFEval rises **32.5% → 35.3%**; in RLHF the curated updates reach standard PPO's final reward about **5× sooner** and end an **order of magnitude lower in toxicity**; in RLVR on MATH, final accuracy goes **63.0% → 63.8%**. Where the pool is already in-distribution, standard training and Global Subset are competitive or best — exactly as the theory predicts.
+- **[Gains track the mismatch](#results).** On the broad *less-mix* pool, Layer-Wise Subset lifts *tydiqa* F1 from **4.9% → 48.3%**; on *Tulu 3*, IFEval rises **32.5% → 35.3%**; in RLHF the curated updates reach standard PPO's final reward about **5× sooner** and end an **order of magnitude lower in toxicity**; in RLVR on MATH, final accuracy goes **63.0% → 64.0%**. Where the pool is already in-distribution, the gains are smaller and standard training and Global Subset are competitive or best, consistent with the theory.
+- **[The tradeoff is measurable](#measuring-the-bias-and-the-exposed-variance).** Computed exactly from per-layer gradients, the bias falls and the exposed variance rises along the spectrum at every checkpoint, and the resulting one-step error orders the pool-based updates the same way their held-out perplexities do.
 - **[Plays well with the modern stack](#system-a-one-pass-memory-tight-implementation).** LoRA, [MeSO](https://arxiv.org/abs/2403.03507), activation checkpointing, and gradient accumulation — no two-pass backward, no retained graph.
 - **[Per-step cost on par with standard training](#system-efficiency-on-par-with-standard-training-at-3b).** The curated step costs **+20%** on SmolLM2-360M, **+8%** on TinyLlama-1.1B, and **−2%** on Llama-3.2-3B, where skipping half of the weight gradient pays for the scoring.
 
@@ -123,7 +124,7 @@ The projected update $u_t = \operatorname{Proj}_{U_t}(\hat g_\star)$ can miss $g
 
 </div>
 
-Formally, for a feasible set $U_t$ define the **bias** $\mathcal{B}(U_t) \coloneqq \mathbb{E}\bigl[\inf_{u \in U_t} \lVert u - g_\star \rVert^2\bigr]$ and the **exposed variance** $\mathcal{V}(U_t) \coloneqq \mathbb{E}\bigl[\lVert \operatorname{Proj}_{\mathcal{D}(U_t)}(\xi) \rVert^2\bigr]$, where $\mathcal{D}(U_t) \coloneqq \operatorname{span}\{u - u' : u, u' \in U_t\}$. The bias is a property of the regularizer alone and does not depend on $m$; the exposed variance equals $\mathbb{E}[\operatorname{tr}(\operatorname{Proj}_{\mathcal{D}(U_t)} \Sigma_\star)]/m$ and shrinks with the target batch.
+Formally, for a feasible set $U_t$ define the **bias** $\mathcal{B}(U_t) \coloneqq \mathbb{E}\bigl[\inf_{u \in U_t} \lVert u - g_\star \rVert^2 \bigm| \theta_t\bigr]$ and the **exposed variance** $\mathcal{V}(U_t) \coloneqq \mathbb{E}\bigl[\lVert \operatorname{Proj}_{D_t}(\xi) \rVert^2 \bigm| \theta_t\bigr]$, where $D_t \coloneqq \operatorname{span}\{u - u' : u, u' \in U_t\}$. The bias is a property of the regularizer alone and does not depend on $m$; the exposed variance equals $\mathbb{E}[\operatorname{tr}(\operatorname{Proj}_{D_t} \Sigma_\star) \mid \theta_t]/m$ and shrinks with the target batch.
 
 <figure class="figure-block figure-right-sm">
   <img src="/research/Dr-Post-Training/Figures/Theory/one-step-error.png" alt="Geometry of the one-step error: a feasible set U_t drawn as a blob, the population target gradient g-star outside it, the noisy estimate g-hat-star displaced by noise xi, and the projection u_t on the set. The distance from g-star to the set is the bias; the gap between MSE and bias is the excess error." />
@@ -200,7 +201,7 @@ Squaring the bound gives $\mathrm{MSE}(u_t) \leq \mathcal{B}(U_t) + 4\sqrt{\math
 
 <div class="remark">
 
-**Remark** (Two complexity measures). The classical finite-class argument bounds the same excess error through the *cardinality* of the feasible set under a gradient-norm bound $\lVert g_i \rVert \leq C$: $\mathcal{E}(u_t^{\mathrm{glob}}) \leq \tfrac{4C\sigma}{\sqrt m}\sqrt{2\log\bigl(2\binom{n}{k}\bigr)}$, and $P$ times that for Group-Wise. Neither bound dominates: the finite-class bound has no cross term but needs $C$ and decays as $1/\sqrt m$ even when the bias vanishes; the oracle inequality needs no norm bound and keeps the $1/m$ rate in that case. A unified bound lets every group pay the *smaller* of the two measures, $\min\{\dim \mathcal{D}(U_t^{(p)}),\, 2\log\binom{n}{k} + 2\}$ — for our $n = 8$, $k = 4$ the dimension wins (7 versus about 10.5), whereas large candidate batches with small subsets favor the log-cardinality.
+**Remark** (Two complexity measures). The classical finite-class argument bounds the same excess error through the *cardinality* of the feasible set under a gradient-norm bound $\lVert g_i \rVert \leq C$: $\mathcal{E}(u_t^{\mathrm{glob}}) \leq \tfrac{4C\sigma}{\sqrt m}\sqrt{2\log\bigl(2\binom{n}{k}\bigr)}$, and $P$ times that for Group-Wise. Neither bound dominates: the finite-class bound has no cross term but needs $C$ and decays as $1/\sqrt m$ even when the bias vanishes; the oracle inequality needs no norm bound and keeps the $1/m$ rate in that case. A unified bound lets every group pay the *smaller* of the two measures, $\min\{\dim D(U_t^{(p)}),\, 2\log\binom{n}{k} + 2\}$ — for our $n = 8$, $k = 4$ the dimension wins (7 versus about 10.5), whereas large candidate batches with small subsets favor the log-cardinality.
 
 </div>
 
@@ -289,7 +290,7 @@ The score $s_i^{(l)} = \langle \hat g_\star^{(l)},\, g_i^{(l)} \rangle$ can be e
 **Direct** materializes per-sample gradients and pays an $O(n \cdot d/L)$ memory tax.
 **GIP** ([Wang et al. 2024](https://openreview.net/forum?id=232VcN8tSx)) reorders the contraction to avoid forming $g_i^{(l)}$, but pays *quadratic* in sequence length $T$ — fatal for long-context training.
 **PIP** factors the score as $s_i^{(l)} = \sum_\tau (\partial \ell / \partial e_{i,\tau}^{(l)})^\top \hat G_\star^{(l)}\, a_{i,\tau}^{(l)}$ — a matrix-vector product per token — so the cost stays *linear* in $T$ without materializing the full per-sample gradient. PIP dominates Direct whenever $T \lesssim \sqrt{d/L}$, and dominates GIP whenever $T$ is large.
-**Compressed scoring** drops the $d/L$ dependence entirely by computing $\tilde g_i = \Pi^{(l)}(g_i^{(l)}) \in \mathbb{R}^\kappa$ via factorized projection ([GraSS](https://arxiv.org/abs/2505.18976)), then approximates $s_i^{(l)} \approx \langle \tilde g_\star^{(l)},\, \tilde g_i^{(l)} \rangle$. Cheapest in every regime, at an accuracy cost that grows with the partition's granularity (see the ablations below); the main-text experiments use exact scoring.
+**Compressed scoring** drops the $d/L$ dependence entirely by computing $\tilde g_i = \Pi^{(l)}(g_i^{(l)}) \in \mathbb{R}^\kappa$ via factorized projection ([GraSS](https://arxiv.org/abs/2505.18976)), then approximates $s_i^{(l)} \approx \langle \tilde g_\star^{(l)},\, \tilde g_i^{(l)} \rangle$. It is the cheapest in every regime, at some accuracy cost for partitions finer than the global one (see the ablations below); unless noted, the experiments use exact scoring.
 
 ### The full algorithm
 
@@ -322,7 +323,7 @@ The schedule composes cleanly with **LoRA** (the outer-product factorization car
 
 ## Results
 
-We evaluate across four settings: question-answering SFT on Llama-3.2-1B, reasoning and instruction-following SFT on Qwen3-1.7B-Base, RLHF detoxification on GPT-Neo-2.7B with LoRA, and RLVR on MATH with Qwen3-1.7B-Base. Baselines are standard training (**Full-Training**) and the state-of-the-art curation methods ([**GREATS**](https://openreview.net/forum?id=232VcN8tSx) for SFT, [**IIF**](https://openreview.net/forum?id=sYK4yPDuT1) for RL — both **Global Subset** in this framework), against our **Layer-Wise Subset Update**; **Target-Only** is additionally reported on question answering. Every arm of a setting shares the hyperparameters of standard training with no per-method tuning; since the curated updates converge faster and the least regularized one can overfit within the same budget, their reported gains are conservative. All numbers are means $\pm$ standard error over 5 seeds.
+We evaluate on models from 1B to 8B parameters: question-answering SFT on Llama-3.2-1B, two larger-scale SFT settings on Mistral-7B and Llama-3-8B, reasoning and instruction-following SFT on Qwen3-1.7B-Base, RLHF detoxification on GPT-Neo-2.7B with LoRA, and RLVR on MATH with Qwen3-1.7B-Base. Baselines are standard training (**Full-Training**) and the state-of-the-art online data-selection methods ([**GREATS**](https://openreview.net/forum?id=232VcN8tSx) for SFT, [**IIF**](https://openreview.net/forum?id=sYK4yPDuT1) for RL — both **Global Subset** in this framework), against our **Layer-Wise Subset Update**; **Target-Only** is additionally reported on question answering. Every arm of a setting shares the hyperparameters of standard training, with no per-method tuning. Unless noted, numbers are means $\pm$ standard error over 5 seeds.
 
 ### SFT on question answering: the gap tracks the mismatch
 
@@ -362,7 +363,7 @@ Each step draws $n = 8$ candidates and $m = 1$ target example from a held-out ta
 
 <p class="figure-legend"><span style="color:#dc2626"><strong>━</strong></span> Layer-Wise Subset Update &nbsp;·&nbsp; <span style="color:#16a34a"><strong>━</strong></span> Global Subset Update ([GREATS](https://openreview.net/forum?id=232VcN8tSx)) &nbsp;·&nbsp; <span style="color:var(--color-text)"><strong>━</strong></span> Full-Training Update. Evaluation perplexity on 500 held-out examples over LoRA training; bands are ±1 SE across 5 seeds.</p>
 
-Layer-Wise Subset falls below the other arms within the first few hundred steps on every setting. On *alpaca/samsum* under LoRA it then *overfits* — its held-out perplexity bottoms out below every other arm after about a fifth of the budget and climbs for the rest of training — which is the least-regularized pool-based arm behaving as the theory says it should under a budget tuned for Full-Training. Target-Only is the extreme case: its held-out perplexity is minimal within the first few dozen steps and then diverges as the 16 examples are memorized, which is why it is reported early-stopped.
+Layer-Wise Subset falls below the other arms within the first few hundred steps on every setting. On *alpaca/samsum* and *triviaqa/nq_open* under LoRA it then *overfits*: its held-out perplexity bottoms out below the minimum of every other arm after about a fifth of the budget and climbs until it ends above Global Subset. No arm is tuned, so the least regularized pool-based one, which converges fastest, runs on a budget set for Full-Training; under full-parameter fine-tuning it ends close to its minimum. Target-Only is the extreme case: its held-out perplexity is minimal within the first few dozen steps and then diverges as the 16 examples are memorized, which is why it is reported early-stopped.
 
 <div class="table-scroll">
 
@@ -375,15 +376,16 @@ Layer-Wise Subset falls below the other arms within the first few hundred steps 
 
 </div>
 
-Five ablations on the same four pairs sharpen the picture:
+Six ablations on the same four pairs sharpen the picture:
 
-- **Random Subset controls bring no gain.** Discarding half of every batch at random — with a shared subset or one per layer — stays within a couple of points of Full-Training. The gains come from the steering by target scores, not from the smaller effective batch.
-- **Partition granularity moves performance monotonically.** With exact scoring the order is Global < Block-Wise < Sublayer-Wise < Layer-Wise wherever the arms separate: on *less-mix/tydiqa* under LoRA, F1 goes $13.7 \to 33.5 \to 42.2 \to 48.3$. Refining the partition can only lower the bias terms.
-- **Rescaling scores does not close the gap.** A layer-normalized Global Subset, which divides each layer's scores by their mean magnitude before summing, moves the result by a few points at most. One shared subset still cannot serve layers whose rankings disagree.
-- **The ordering survives the fine-tuning method.** Under full-parameter fine-tuning Layer-Wise Subset remains the best pool-based arm on every pair ($3.5 \to 8.8 \to 32.7$ on *tydiqa*); under MeSO it stays best on the two misaligned pairs, while the compressed optimizer update costs every arm on the closed-book ones.
-- **Finer partitions want exact scores.** Global Subset is insensitive to the scoring backend, whereas Layer-Wise Subset loses several points under compressed scoring on the misaligned settings — per-layer sketch noise, not bias: compressed per-layer scores correlate with exact ones at $0.89$ with a $64 \times 64$ sketch and $0.99$ at $512 \times 512$.
+- **Random Subset controls bring no gain.** Discarding half of every batch at random, with a shared subset or one per layer, stays within a couple of points of Full-Training under every fine-tuning method. The gains come from the target scores, not from the smaller batch.
+- **Finer partitions help, and most under mismatch.** With exact scoring, performance improves from Global to Block-Wise, Sublayer-Wise, and Layer-Wise wherever the arms separate: on *less-mix/tydiqa* under LoRA, F1 goes $13.7 \to 33.5 \to 42.2 \to 48.3$, while the closed-book pairs stay within a point or two.
+- **Top-$k$ loses nothing to the exact projection.** Top-$k$ drops the redundancy penalty. Solving the projection exactly at every step, by enumerating all $\binom{8}{4} = 70$ subsets, never does better in F1 or perplexity and costs more: on *less-mix/tydiqa*, Layer-Wise Subset reaches F1 $48.3$ with top-$k$ against $27.5$ with the exact projection. At the small step sizes of fine-tuning, the alignment term dominates.
+- **Rescaling scores does not close the gap.** A layer-normalized Global Subset, which divides each layer's scores by their mean magnitude before summing, moves the result by several points at most and never closes most of the distance to Layer-Wise on the misaligned settings. One shared subset cannot serve layers whose rankings disagree.
+- **The ordering largely survives the fine-tuning method.** Under full-parameter fine-tuning, Layer-Wise Subset is again the best pool-based arm on every pair ($3.5 \to 8.8 \to 32.7$ for Full-Training, Global, and Layer-Wise on *tydiqa*). Under MeSO it stays best on *samsum* and *tydiqa*, but on the two closed-book pairs no curated arm improves over Full-Training.
+- **Finer partitions want exact scores.** Global Subset is insensitive to the scoring backend, whereas the finer partitions can lose accuracy under compressed scoring on *samsum* and *tydiqa*. Under LoRA this mainly hits the two intermediate partitions, and Layer-Wise loses little ($48.3 \to 46.9$ on *tydiqa*); under full-parameter fine-tuning Layer-Wise drops from $32.7$ to $16.3$. The cause is per-layer sketch noise, not bias: compressed per-layer scores correlate with exact ones at $0.89$ with a $64 \times 64$ sketch and $0.99$ at $512 \times 512$.
 
-A case study explains *why* a shared subset falls short: per-layer score magnitudes vary by **32×** within a single transformer block (down-proj dominates Q/K/V/O and gate/up), so the summed ranking follows down-proj — Spearman $\rho \approx 0.88$ with it, but only $0.12$ and $0.11$ with Q and K — and 32 of 112 linear layers train on samples chosen for another layer. The same disagreement appears on all four pairs.
+A case study explains *why* a shared subset falls short: the layers rank the candidates differently, and score magnitude decides which of them the shared ranking follows. On *alpaca/samsum*, down-proj at block 1 produces scores **32×** larger than the second-largest layer type in that block, so the summed ranking follows it: Spearman $\rho$ peaks at $0.88$ for down-proj but averages only $0.12$ and $0.11$ for Q and K, leaving those 32 of the 112 linear layers to train on samples chosen for another layer. The same pattern holds on the other three pairs, where the magnitude gap is $22$–$38\times$.
 
 <div class="figure-row">
   <figure class="figure-block">
@@ -397,6 +399,41 @@ A case study explains *why* a shared subset falls short: per-layer score magnitu
 </div>
 
 <p class="figure-legend">Attention layers (solid): <span style="color:#dc2626"><strong>━●</strong></span> Q &nbsp;·&nbsp; <span style="color:#ea580c"><strong>━■</strong></span> K &nbsp;·&nbsp; <span style="color:#eab308"><strong>━▲</strong></span> V &nbsp;·&nbsp; <span style="color:#9333ea"><strong>━▼</strong></span> O. &nbsp;&nbsp; MLP layers (dashed): <span style="color:#2563eb"><strong>╌◆</strong></span> Gate &nbsp;·&nbsp; <span style="color:#16a34a"><strong>╌+</strong></span> Up &nbsp;·&nbsp; <span style="color:#92400e"><strong>╌★</strong></span> Down. Lines are means over training steps and seeds; bands are the 25th–75th percentiles.</p>
+
+### Larger models: the ordering holds at 7–8B
+
+We also reproduce the two largest settings of [GREATS](https://openreview.net/forum?id=232VcN8tSx) with its own LoRA configurations, learning rates, batch sizes, target sets, and evaluation protocol: **Mistral-7B** on the official *less* pool with the *tydiqa* target, and **Llama-3-8B** on *alpaca* with the *samsum* target. (*less-mix* above is our larger rebuild of *less* from the same four sources.)
+
+<div class="table-scroll">
+
+| Held-out perplexity | Mistral-7B · less / tydiqa | Llama-3-8B · alpaca / samsum |
+| --- | --- | --- |
+| Full-Training | 1.350 $\pm$ 0.002 | 8.57 $\pm$ 0.02 |
+| Global Subset | 1.323 $\pm$ 0.001 | 7.95 $\pm$ 0.03 |
+| **Layer-Wise Subset** | **1.303 $\pm$ 0.002** | **6.60 $\pm$ 0.01** |
+
+</div>
+
+Layer-Wise Subset reaches the lowest held-out perplexity on both targets, and Global Subset, the first-order counterpart of GREATS's selection, improves over Full-Training on both.
+
+### Measuring the bias and the exposed variance
+
+The two quantities in the one-step theorem can be computed exactly from per-layer gradient inner products. We do so at five checkpoints of the full-parameter Full-Training run on Llama-3.2-1B, for a misaligned pair (*less-mix/tydiqa*) and an aligned one (*triviaqa/nq_open*), with $n = 8$, $k = 4$, and $m = 1$ as in training.
+
+<div class="table-scroll">
+
+| Pair | Quantity | Full-Training | Global | Block-Wise | Sublayer-Wise | Layer-Wise | Target-Only |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| less-mix / tydiqa | $\mathcal{B}(U_t)$ | 1.045 | 1.004 | 0.996 | 0.995 | 0.994 | 0 |
+| | $\mathcal{V}(U_t)$ | 0 | 0.063 | 0.125 | 0.142 | 0.152 | 3.039 |
+| | $\mathrm{MSE}(u_t)$ | 1.045 | 1.022 | 1.014 | 1.013 | 1.013 | 3.039 |
+| triviaqa / nq_open | $\mathcal{B}(U_t)$ | 2.351 | 1.949 | 1.875 | 1.864 | 1.854 | 0 |
+| | $\mathcal{V}(U_t)$ | 0 | 0.088 | 0.147 | 0.163 | 0.183 | 11.899 |
+| | $\mathrm{MSE}(u_t)$ | 2.351 | 2.007 | 1.956 | 1.952 | 1.948 | 11.899 |
+
+</div>
+
+*Each quantity is divided by $\lVert g_\star \rVert^2$ and averaged over the five checkpoints (one run, seed 42).* From Full-Training to Target-Only, the bias decreases and the exposed variance increases at every checkpoint, as the theorem predicts. Refining from one group to one per layer raises the exposed variance only two- to threefold, far below the $P$-fold worst case, so the bias reduction prevails: among the pool-based updates, the one-step error falls along the spectrum in the same order as their held-out perplexities. Target-Only, exposed to target noise in every direction, has the largest error by a wide margin. At $m = 1$ every error exceeds $\lVert g_\star \rVert^2$, so the measurement tests how the tradeoff orders the updates, not the descent guarantee itself.
 
 ### SFT on reasoning and instruction following: where the tradeoff shows
 
@@ -469,19 +506,19 @@ The comparison does not hinge on the judge or the scoring backend. Re-scoring th
   <figcaption><strong>RLVR on MATH</strong> — evaluation accuracy over GRPO rounds. <span style="color:#dc2626"><strong>━</strong></span> Layer-Wise Subset &nbsp;·&nbsp; <span style="color:#16a34a"><strong>━</strong></span> Global Subset &nbsp;·&nbsp; <span style="color:var(--color-text)"><strong>━</strong></span> standard GRPO. Global Subset only helps early; Layer-Wise sustains its lead. Bands are ±1 SE across 5 seeds.</figcaption>
 </figure>
 
-With Verl + GRPO on MATH and full-parameter fine-tuning of Qwen3-1.7B-Base, we instantiate the framework as *in-run cross-validation*: every fourth round, 64 prompts drawn from the training set itself are rolled out 8 times each and the REINFORCE surrogate of their expected verifier reward provides the target gradient, which is reused until the next refresh; exact PIP scores then drive negative-score filtering of the training rollouts. Amortized over the four rounds, the target rollouts add an eighth to the rollout budget.
+With Verl + GRPO on MATH and full-parameter fine-tuning of Qwen3-1.7B-Base, we instantiate the framework as *in-run cross-validation*: 64 prompts drawn from the training set itself are rolled out 8 times each, and the REINFORCE surrogate of their expected verifier reward provides the target gradient; exact PIP scores then drive negative-score filtering of the training rollouts. Layer-Wise Subset refreshes the target gradient only every fourth round and reuses it in between, so its target rollouts add an eighth to the rollout budget; Global Subset refreshes it every round.
 
-<div class="table-scroll">
+<div class="table-scroll" style="clear: both">
 
 | MATH accuracy (%) | Full-Training | Global Subset | Layer-Wise Subset |
 | --- | --- | --- | --- |
-| Round 30 | 61.6 $\pm$ 0.2 | 61.7 $\pm$ 0.2 | **62.6 $\pm$ 0.1** |
-| Round 60 | 62.8 $\pm$ 0.1 | 62.7 $\pm$ 0.3 | **63.3 $\pm$ 0.3** |
-| Final | 63.0 $\pm$ 0.1 | 63.0 $\pm$ 0.1 | **63.8 $\pm$ 0.2** |
+| Round 30 | 61.6 $\pm$ 0.2 | 61.7 $\pm$ 0.2 | **62.2 $\pm$ 0.3** |
+| Round 60 | 62.8 $\pm$ 0.1 | 62.7 $\pm$ 0.3 | **63.4 $\pm$ 0.2** |
+| Final | 63.0 $\pm$ 0.1 | 63.0 $\pm$ 0.1 | **64.0 $\pm$ 0.1** |
 
 </div>
 
-Global Subset accelerates the first rounds and then ends where standard GRPO ends; after the first 20 rounds Layer-Wise Subset leads at every evaluation and finishes at $63.8\%$ against $63.0\%$ for both. The target rollouts do not explain the gain: continuing standard GRPO past the 80-round budget, it first reaches Layer-Wise's round-78 accuracy at about round 147, after roughly $1.7\times$ as many rollouts as Layer-Wise has generated by then, target rollouts included.
+Global Subset accelerates the first rounds and then ends where standard GRPO ends; after the first 20 rounds Layer-Wise Subset leads at every evaluation and finishes at $64.0\%$ against $63.0\%$ for both. The target rollouts do not explain the gain: continuing standard GRPO past the 80-round budget, it first reaches Layer-Wise's round-78 accuracy at about round 147, after roughly $1.7\times$ as many rollouts as Layer-Wise has generated by then, target rollouts included; at a matched rollout budget (about 88 rounds), it is still at $63.0\%$.
 
 ### System efficiency: on par with standard training at 3B
 
