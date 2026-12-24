@@ -42,6 +42,10 @@ const researchIntroHtml = highlightEntities(
     .join('\n')
 );
 
+// Look up a research entry from a news link such as './research/MISS/'
+const venueByPath = new Map(allResearch.map((r) => [r.data.path, r.data.venue]));
+const venueFor = (href: string) => venueByPath.get(href.replace(/^\.?\/|\/$/g, ''));
+
 // Render news items
 const newsItems = (siteConfig.news ?? []).map((item) => {
   const parts = item.date.split(/\s+/);
@@ -54,7 +58,7 @@ const newsItems = (siteConfig.news ?? []).map((item) => {
     month,
     year,
     html: highlightEntities(highlightHonors(renderMarkdown(item.text))),
-    papers: item.papers,
+    papers: (item.papers ?? []).map((p) => ({ ...p, venue: venueFor(p.href) })),
   };
 });
 
@@ -89,17 +93,27 @@ const miscHtml = siteConfig.misc ? renderMarkdown(siteConfig.misc) : '';
             </span>
             <div class="news-body">
               <span class="news-text" set:html={item.html} />
-              {item.papers && item.papers.length > 0 && (
-                <span class="news-papers">
-                  {item.papers.map((p, i) => (
-                    <>
-                      {i > 0 && <span class="news-paper-sep">&middot;</span>}
+              {item.papers.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    class="news-related"
+                    aria-expanded="false"
+                    aria-label={`Show ${item.papers.length} related link${item.papers.length > 1 ? 's' : ''}`}
+                  >
+                    <i class={item.papers[0].icon || 'fas fa-file-lines'} aria-hidden="true"></i>
+                    {item.papers.length > 1 && item.papers.length}
+                  </button>
+                  <div class="news-popover" popover="manual">
+                    {item.papers.map((p) => (
                       <a href={p.href} class="news-paper-link">
-                        <i class={p.icon || 'fas fa-file-lines'}></i> {p.title}
+                        <i class={p.icon || 'fas fa-file-lines'} aria-hidden="true"></i>
+                        <span>{p.title}</span>
+                        {p.venue && <span class="news-paper-venue">{p.venue}</span>}
                       </a>
-                    </>
-                  ))}
-                </span>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
           </li>
@@ -196,34 +210,74 @@ const miscHtml = siteConfig.misc ? renderMarkdown(siteConfig.misc) : '';
       display: inline;
     }
 
-    .news-papers {
-      display: inline;
-      margin-left: 0.4em;
-    }
-
-    .news-paper-link {
-      font-size: 0.8em;
+    /* Always-visible hint that an entry has related links; the links open in a popover */
+    .news-related {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 0.3em;
+      padding: 0 6px;
+      font-size: 0.75em;
+      line-height: 1.6;
       color: var(--color-link);
-      text-decoration: none;
+      background: transparent;
       border: 1px solid color-mix(in srgb, var(--color-link) 30%, transparent);
-      padding: 0px 6px;
-      border-radius: 4px;
-      white-space: nowrap;
+      border-radius: 999px;
+      cursor: pointer;
+      vertical-align: 1px;
       transition: background 0.2s;
     }
 
-    .news-paper-link:hover {
+    .news-related[aria-expanded='true'] {
+      background: color-mix(in srgb, var(--color-link) 14%, transparent);
+    }
+
+    /* Top layer, so the scrolling list cannot clip it; positioned by the script below */
+    .news-popover {
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      padding: 4px;
+      min-width: 190px;
+      max-width: calc(100vw - 16px);
+      color: var(--color-text);
+      background: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .news-popover:popover-open {
+      animation: news-popover-in 0.12s ease-out;
+    }
+
+    @keyframes news-popover-in {
+      from { opacity: 0; }
+    }
+
+    .news-paper-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 8px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--color-link);
+      text-decoration: none;
+      white-space: nowrap;
+      border-radius: 5px;
+    }
+
+    .news-paper-link:hover,
+    .news-paper-link:focus-visible {
       background: color-mix(in srgb, var(--color-link) 10%, transparent);
     }
 
-    .news-paper-link i {
-      font-size: 0.85em;
-      margin-right: 2px;
-    }
-
-    .news-paper-sep {
-      margin: 0 3px;
-      color: var(--color-text-tertiary);
+    .news-paper-venue {
+      margin-left: auto;
+      padding-left: 12px;
+      font-size: 11px;
+      color: var(--color-text-secondary);
     }
 
     .research-list {
@@ -269,6 +323,102 @@ const miscHtml = siteConfig.misc ? renderMarkdown(siteConfig.misc) : '';
       }
     }
   </style>
+
+  <!-- Without JavaScript, show the related links inline -->
+  <noscript>
+    <style is:inline>
+      .news-related { display: none !important; }
+      .news-popover { display: block !important; position: static !important; border: 0 !important; box-shadow: none !important; }
+    </style>
+  </noscript>
+
+  <script>
+    const OPEN_DELAY = 80;
+    const CLOSE_DELAY = 150;
+    const GAP = 4;
+    const EDGE = 8;
+
+    let closeCurrent: (() => void) | null = null;
+
+    function initNews() {
+      document.querySelectorAll<HTMLElement>('.news-list li').forEach((entry) => {
+        const button = entry.querySelector<HTMLButtonElement>('.news-related');
+        const popover = entry.querySelector<HTMLElement>('.news-popover');
+        if (!button || !popover || entry.dataset.newsReady) return;
+        entry.dataset.newsReady = 'true';
+
+        let timer: number | undefined;
+        const isOpen = () => popover.matches(':popover-open');
+
+        const close = () => {
+          clearTimeout(timer);
+          if (isOpen()) popover.hidePopover();
+          button.setAttribute('aria-expanded', 'false');
+          if (closeCurrent === close) closeCurrent = null;
+        };
+
+        const open = () => {
+          clearTimeout(timer);
+          if (isOpen()) return;
+          closeCurrent?.();
+          popover.showPopover();
+          button.setAttribute('aria-expanded', 'true');
+          closeCurrent = close;
+
+          // Under the badge; above it when there is no room below
+          const anchor = button.getBoundingClientRect();
+          const { width, height } = popover.getBoundingClientRect();
+          const below = anchor.bottom + GAP;
+          const fits = below + height <= window.innerHeight - EDGE;
+          const left = Math.min(anchor.left, document.documentElement.clientWidth - width - EDGE);
+          popover.style.top = `${fits ? below : Math.max(EDGE, anchor.top - GAP - height)}px`;
+          popover.style.left = `${Math.max(EDGE, left)}px`;
+        };
+
+        // Only the badge opens the popover; the close delay covers the gap between the two
+        button.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'touch') return;
+          clearTimeout(timer);
+          timer = window.setTimeout(open, OPEN_DELAY);
+        });
+        popover.addEventListener('pointerenter', () => clearTimeout(timer));
+        for (const el of [button, popover]) {
+          el.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'touch') return;
+            clearTimeout(timer);
+            timer = window.setTimeout(close, CLOSE_DELAY);
+          });
+        }
+
+        // Touch and keyboard
+        let lastPointer = '';
+        button.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
+        button.addEventListener('click', () => {
+          if (isOpen() && lastPointer !== 'mouse') close();
+          else open();
+        });
+        button.addEventListener('focus', () => {
+          if (button.matches(':focus-visible')) { lastPointer = ''; open(); }
+        });
+        entry.addEventListener('focusout', (e) => {
+          const next = e.relatedTarget as Node | null;
+          if (next && !entry.contains(next)) close();
+        });
+      });
+
+      document.querySelector('.news-list')?.addEventListener('scroll', () => closeCurrent?.(), { passive: true });
+    }
+
+    initNews();
+    document.addEventListener('astro:after-swap', () => { closeCurrent = null; initNews(); });
+    window.addEventListener('scroll', () => closeCurrent?.(), { passive: true });
+    window.addEventListener('resize', () => closeCurrent?.());
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCurrent?.(); });
+    document.addEventListener('pointerdown', (e) => {
+      const entry = (e.target as Element).closest?.('.news-list li');
+      if (!entry?.querySelector('.news-popover:popover-open')) closeCurrent?.();
+    });
+  </script>
 
   <!-- Selected Research -->
   {selectedResearch.length > 0 && (
