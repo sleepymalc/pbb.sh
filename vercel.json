@@ -22,7 +22,6 @@
     { "source": "/research/TSP/", "destination": "/research/Travel-the-Same-Path/", "permanent": true },
     { "source": "/research/:slug(minimal-balanced-separator|find-min-bal-sep-w-detection-set|one-layer-GCN-is-enough|intrinsic-dim-est|fast-graph-algorithms-project|DL|TCS|GNN)/", "destination": "/research/", "permanent": true },
 
-    { "source": "/posts/Hello-World/", "destination": "/posts/HelloWorld/", "permanent": true },
     { "source": "/posts/LaTeX-Inkscape/", "destination": "/posts/VSCode-LaTeX-Inkscape/", "permanent": true },
     { "source": "/posts/:slug(Me|Intern-at-NII)/", "destination": "/posts/", "permanent": true },
 
