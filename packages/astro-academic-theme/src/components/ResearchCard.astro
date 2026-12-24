@@ -37,10 +37,11 @@ const formattedDate = date.toLocaleDateString('en-US', {
   day: 'numeric',
 });
 
-const TRUNCATE_THRESHOLD = 7;
 const SHOW_FIRST = 5;
 const SHOW_LAST = 2;
-const shouldTruncate = authors.length > TRUNCATE_THRESHOLD;
+/** Never collapse fewer authors than this: an ellipsis for a single name saves no space */
+const MIN_HIDDEN = 2;
+const shouldTruncate = authors.length - SHOW_FIRST - SHOW_LAST >= MIN_HIDDEN;
 
 /** Convert inline markdown bold/italic/links to HTML */
 function inlineMd(text: string): string {
