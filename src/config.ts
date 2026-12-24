@@ -58,6 +58,12 @@ export const siteConfig: SiteConfig = {
     { date: 'Jun. 2026', text: "💼 Interning at [*SIG*](https://sig.com/) Deep Learning team, come hanging out in Philly!" },
     { date: 'May 2026', text: "🎤 Giving a talk on *Science of Data: Predictable, Optimizable, and Scalable* at [*Citadel GQS*](https://www.citadel.com/)!", papers: [
       { title: 'Dr. Post-Training', href: './research/Dr-Post-Training/' },
+      { title: 'MISS', href: './research/MISS/' },
+      { title: 'Adversarial DA', href: './research/Adversarial-Attack-on-Data-Attribution/' },
+      { title: 'Unlearning', href: './research/Unlearning-Sample-Inference-Game/' },
+      { title: 'GraSS', href: './research/GraSS/' },
+      { title: 'Projection-IF', href: './research/Projection-IF/' },
+      { title: 'dattri', href: './research/dattri/' },
     ] },
     { date: 'May 2026', text: "🎤 Giving a talk on *Agentic Backdoor via Pre-Training Poisoning* at [*Anthropic*](https://www.anthropic.com/)!", papers: [
       { title: 'Agentic Backdoor', href: './research/Agentic-Backdoor/' },
